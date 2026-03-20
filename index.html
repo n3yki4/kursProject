@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учет расходных материалов | Курсовая работа</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e293b, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #475569;
+            font-size: 1rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            margin: 0 auto;
+            display: inline-block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.3rem;
+            border-radius: 1.2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 10px 20px -5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .stat-info h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 0.3rem;
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            color: #3b82f6;
+            opacity: 0.7;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.3rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        select, .btn-primary, .btn-outline {
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select {
+            background: #f8fafc;
+        }
+
+        select:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: #f8fafc;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: white;
+            border-radius: 1rem;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:hover {
+            background: #fefce8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-normal {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-low {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .badge-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions-cell i {
+            font-size: 1.1rem;
+            margin: 0 5px;
+            cursor: pointer;
+            color: #64748b;
+            transition: color 0.2s;
+        }
+
+        .actions-cell i:hover {
+            color: #3b82f6;
+        }
+
+        .actions-cell .fa-trash-alt:hover {
+            color: #ef4444;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            padding: 1.8rem;
+            animation: modalSlide 0.2s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            color: #0f172a;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+            color: #334155;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.8rem;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            padding: 1.5rem;
+            color: #64748b;
+            font-size: 0.8rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
+                justify-content: center;
+            }
+            th, td {
+                padding: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-boxes" style="color: #3b82f6; margin-right: 10px;"></i>Учет расходных материалов</h1>
+            <div class="subtitle">Проектирование и разработка системы учета офисных запасов </div>
+        </div>
+
+        <!-- Карточки статистики -->
+        <div class="stats-grid" id="statsContainer">
+            <div class="stat-card"><div class="stat-info"><h3>Всего позиций</h3><div class="stat-number" id="totalItems">0</div></div><i class="fas fa-cubes"></i></div>
+            <div class="stat-card"><div class="stat-info"><h3>Низкий запас (≤5)</h3><div class="stat-number" id="lowStockCount">0</div></div><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-card"><div class="stat-info"><h3>Суммарная стоимость</h3><div class="stat-number" id="totalValue">0 ₽</div></div><i class="fas fa-ruble-sign"></i></div>
+            <div class="stat-card"><div class="stat-info"><h3>Уникальных категорий</h3><div class="stat-number" id="uniqueCategories">0</div></div><i class="fas fa-tags"></i></div>
+        </div>
+
+        <!-- Панель фильтрации -->
+        <div class="action-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Поиск по названию или категории...">
+            </div>
+            <div class="filter-group">
+                <select id="categoryFilter"><option value="all">Все категории</option></select>
+                <select id="stockFilter"><option value="all">Любой остаток</option><option value="low">Критический (≤5)</option><option value="normal">Нормальный (>5)</option></select>
+                <button class="btn-outline" id="resetFiltersBtn"><i class="fas fa-undo"></i> Сбросить</button>
+                <button class="btn-primary" id="openAddModalBtn"><i class="fas fa-plus"></i> Добавить материал</button>
+                <button class="btn-outline" id="reportBtn"><i class="fas fa-chart-bar"></i> Отчеты</button>
+            </div>
+        </div>
+
+        <!-- Таблица -->
+        <div class="table-wrapper">
+            <table id="materialsTable">
+                <thead><tr><th>ID</th><th>Название</th><th>Категория</th><th>Количество</th><th>Цена (₽)</th><th>Общая стоимость</th><th>Статус</th><th>Действия</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <footer>© 2026 Разработано в рамках курсовой работы | Система учета расходных материалов</footer>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="materialModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Добавить материал</h3>
+            <form id="materialForm">
+                <div class="form-group"><label>Название *</label><input type="text" id="matName" required></div>
+                <div class="form-group"><label>Категория *</label><input type="text" id="matCategory" required></div>
+                <div class="form-group"><label>Количество</label><input type="number" id="matQuantity" min="0" value="1"></div>
+                <div class="form-group"><label>Цена (₽)</label><input type="number" id="matPrice" min="0" step="0.01" value="0"></div>
+                <input type="hidden" id="editId">
+                <div class="modal-buttons">
+                    <button type="button" class="btn-outline" id="closeModalBtn">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Начальные данные
+        let materials = [
+            { id: 1, name: "Бумага А4 (пачка)", category: "Канцелярия", quantity: 12, price: 320 },
+            { id: 2, name: "Картридж HP 122", category: "Оргтехника", quantity: 3, price: 1450 },
+            { id: 3, name: "Ручка шариковая синяя", category: "Канцелярия", quantity: 45, price: 18 },
+            { id: 4, name: "Тонер Canon 728", category: "Оргтехника", quantity: 1, price: 3280 },
+            { id: 5, name: "Стикеры Post-it", category: "Канцелярия", quantity: 5, price: 210 },
+            { id: 6, name: "Степлер №10", category: "Офисные приборы", quantity: 2, price: 350 },
+            { id: 7, name: "Скрепки 100шт", category: "Канцелярия", quantity: 18, price: 45 },
+            { id: 8, name: "USB флешка 32GB", category: "Электроника", quantity: 4, price: 890 }
+        ];
+        let nextId = 9;
+
+        // DOM элементы
+        const tbody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const stockFilter = document.getElementById('stockFilter');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const openAddModalBtn = document.getElementById('openAddModalBtn');
+        const reportBtn = document.getElementById('reportBtn');
+        const modal = document.getElementById('materialModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const materialForm = document.getElementById('materialForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const editIdField = document.getElementById('editId');
+        const matName = document.getElementById('matName');
+        const matCategory = document.getElementById('matCategory');
+        const matQuantity = document.getElementById('matQuantity');
+        const matPrice = document.getElementById('matPrice');
+
+        // Загрузка из localStorage
+        function loadData() {
+            const stored = localStorage.getItem('office_materials');
+            if (stored) {
+                materials = JSON.parse(stored);
+                if (materials.length) nextId = Math.max(...materials.map(m => m.id)) + 1;
+                else nextId = 1;
+            } else {
+                saveToLocalStorage();
+            }
+            updateCategoryOptions();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('office_materials', JSON.stringify(materials));
+        }
+
+        function updateCategoryOptions() {
+            const categories = [...new Set(materials.map(m => m.category))];
+            const currentVal = categoryFilter.value;
+            categoryFilter.innerHTML = '<option value="all">Все категории</option>';
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                categoryFilter.appendChild(option);
+            });
+            if (categories.includes(currentVal)) categoryFilter.value = currentVal;
+            else categoryFilter.value = 'all';
+        }
+
+        function getFilteredMaterials() {
+            let filtered = [...materials];
+            const search = searchInput.value.trim().toLowerCase();
+            if (search) {
+                filtered = filtered.filter(m => m.name.toLowerCase().includes(search) || m.category.toLowerCase().includes(search));
+            }
+            const cat = categoryFilter.value;
+            if (cat !== 'all') filtered = filtered.filter(m => m.category === cat);
+            const stock = stockFilter.value;
+            if (stock === 'low') filtered = filtered.filter(m => m.quantity <= 5);
+            else if (stock === 'normal') filtered = filtered.filter(m => m.quantity > 5);
+            return filtered;
+        }
+
+        function renderTable() {
+            const filtered = getFilteredMaterials();
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Нет данных. Добавьте первый материал</td></tr>';
+            } else {
+                tbody.innerHTML = filtered.map(m => {
+                    const totalCost = (m.quantity * m.price).toFixed(2);
+                    let statusClass = '', statusText = '';
+                    if (m.quantity <= 2) { statusClass = 'badge-critical'; statusText = 'Критично'; }
+                    else if (m.quantity <= 5) { statusClass = 'badge-low'; statusText = 'Мало'; }
+                    else { statusClass = 'badge-normal'; statusText = 'Достаточно'; }
+                    return `<tr>
+                        <td>${m.id}</td>
+                        <td><strong>${escapeHtml(m.name)}</strong></td>
+                        <td>${escapeHtml(m.category)}</td>
+                        <td>${m.quantity} шт.</td>
+                        <td>${m.price.toFixed(2)} ₽</td>
+                        <td>${totalCost} ₽</td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td class="actions-cell">
+                            <i class="fas fa-edit" data-id="${m.id}"></i>
+                            <i class="fas fa-trash-alt" data-id="${m.id}"></i>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+            attachTableEvents();
+            updateStats();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function attachTableEvents() {
+            document.querySelectorAll('.fa-edit').forEach(icon => {
+                icon.addEventListener('click', () => openEditModal(parseInt(icon.dataset.id)));
+            });
+            document.querySelectorAll('.fa-trash-alt').forEach(icon => {
+                icon.addEventListener('click', () => {
+                    if (confirm('Удалить материал?')) deleteMaterial(parseInt(icon.dataset.id));
+                });
+            });
+        }
+
+        function deleteMaterial(id) {
+            materials = materials.filter(m => m.id !== id);
+            saveToLocalStorage();
+            updateCategoryOptions();
+            renderTable();
+        }
+
+        function updateStats() {
+            const total = materials.length;
+            const lowStock = materials.filter(m => m.quantity <= 5).length;
+            const totalValue = materials.reduce((sum, m) => sum + (m.quantity * m.price), 0);
+            const uniqueCats = new Set(materials.map(m => m.category)).size;
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('lowStockCount').textContent = lowStock;
+            document.getElementById('totalValue').textContent = totalValue.toFixed(2) + ' ₽';
+            document.getElementById('uniqueCategories').textContent = uniqueCats;
+        }
+
+        function openEditModal(id) {
+            const material = materials.find(m => m.id === id);
+            if (material) {
+                modalTitle.textContent = 'Редактировать материал';
+                editIdField.value = material.id;
+                matName.value = material.name;
+                matCategory.value = material.category;
+                matQuantity.value = material.quantity;
+                matPrice.value = material.price;
+                modal.style.display = 'flex';
+            }
+        }
+
+        function resetModal() {
+            materialForm.reset();
+            editIdField.value = '';
+            modalTitle.textContent = 'Добавить материал';
+            matName.value = '';
+            matCategory.value = '';
+            matQuantity.value = 1;
+            matPrice.value = 0;
+        }
+
+        function saveMaterial() {
+            const name = matName.value.trim();
+            const category = matCategory.value.trim();
+            const quantity = parseInt(matQuantity.value);
+            const price = parseFloat(matPrice.value);
+            if (!name || !category) {
+                alert('Заполните название и категорию');
+                return false;
+            }
+            const editId = editIdField.value;
+            if (editId) {
+                const index = materials.findIndex(m => m.id == editId);
+                if (index !== -1) {
+                    materials[index] = { ...materials[index], name, category, quantity, price };
+                }
+            } else {
+                materials.push({ id: nextId++, name, category, quantity, price });
+            }
+            saveToLocalStorage();
+            updateCategoryOptions();
+            renderTable();
+            return true;
+        }
+
+        function resetFilters() {
+            searchInput.value = '';
+            categoryFilter.value = 'all';
+            stockFilter.value = 'all';
+            renderTable();
+        }
+
+        // Обработчики
+        searchInput.addEventListener('input', () => renderTable());
+        categoryFilter.addEventListener('change', () => renderTable());
+        stockFilter.addEventListener('change', () => renderTable());
+        resetFiltersBtn.addEventListener('click', resetFilters);
+        openAddModalBtn.addEventListener('click', () => { resetModal(); modal.style.display = 'flex'; });
+        closeModalBtn.addEventListener('click', () => modal.style.display = 'none');
+        reportBtn.addEventListener('click', () => alert('Страница отчетов будет доступна в полной версии приложения'));
+        window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+        materialForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (saveMaterial()) modal.style.display = 'none';
+        });
+
+        // Инициализация
+        loadData();
+        renderTable();
+    </script>
+</body>
+</html>
